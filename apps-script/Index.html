@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hilfernova Agency · Academia Manager</title>
+  <style>
+    :root{--wine:#5b071b;--wine2:#39030f;--cream:#f7f0df;--gold:#c9a56a;--ink:#21191a;--muted:#766d68;--paper:#fffdf8;--line:#eadfce}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font:15px Arial,sans-serif}
+    header{background:var(--wine);color:var(--cream);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-family:Georgia,serif;font-size:23px;font-weight:bold}
+    .sub{font-size:11px;letter-spacing:2px;color:#e5d2a7;margin-top:5px}
+    main{max-width:1080px;margin:26px auto;padding:0 16px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 24px #3a09100d;margin-bottom:16px}
+    h1,h2,h3{font-family:Georgia,serif;color:var(--wine);margin:0 0 12px}
+    h1{font-size:29px}
+    h2{font-size:23px}
+    label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+    input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit}
+    button,.btn{border:0;border-radius:999px;background:var(--wine);color:white;padding:11px 17px;font-weight:bold;cursor:pointer}
+    button.secondary{background:#efe4d1;color:var(--wine)}
+    button:disabled{opacity:.5}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .muted{color:var(--muted);font-size:13px}
+    .hidden{display:none!important}
+    .pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#f1e6d4;color:var(--wine);font-size:12px}
+    .module{border:1px solid var(--line);border-radius:14px;padding:16px;background:white}
+    .module p{color:var(--muted);font-size:13px}
+    .gold{color:var(--gold)}
+    #message{margin:12px 0;color:var(--wine);font-weight:bold}
+    .lessonBody{white-space:pre-wrap;line-height:1.55}
+    .resource{display:inline-block;margin:5px 8px 5px 0}
+    footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+    @media(max-width:600px){header{align-items:flex-start}.brand{font-size:19px}main{margin:15px auto}.card{padding:16px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">Hilfernova Agency ✨</div>
+      <div class="sub">ACADEMIA MANAGER · FORMACIÓN Y LIDERAZGO</div>
+    </div>
+    <span class="pill">TIMO CLUB</span>
+  </header>
+
+  <main>
+    <section id="login" class="card">
+      <h1>Bienvenida a tu academia</h1>
+      <p class="muted">Aprende a liderar, crear contenido, promocionar, transmitir en vivo y formar equipos.</p>
+      <label>Correo electrónico</label>
+      <input id="email" type="email" placeholder="Tu correo verificado">
+      <div id="codeArea" class="hidden">
+        <label>Código de acceso enviado a tu correo</label>
+        <input id="code" inputmode="numeric" maxlength="6" placeholder="000000">
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button id="sendBtn" onclick="sendCode()">Enviar código</button>
+        <button id="verifyBtn" class="hidden" onclick="verifyCode()">Ingresar</button>
+      </div>
+      <div id="message"></div>
+      <p class="muted">El acceso requiere que Líder Hilfer haya habilitado tu cuenta.</p>
+    </section>
+
+    <section id="app" class="hidden">
+      <div class="card row" style="justify-content:space-between">
+        <div>
+          <h1 id="hello">Mi academia</h1>
+          <div class="muted" id="profileLine"></div>
+        </div>
+        <div class="row">
+          <button class="secondary hidden" id="studentPreview" onclick="previewStudent()">Vista de alumna</button>
+          <button class="secondary" onclick="logout()">Salir</button>
+        </div>
+      </div>
+
+      <section id="adminPanel" class="hidden">
+        <div class="grid" id="stats"></div>
+
+        <div class="card">
+          <h2>Administrar alumnas</h2>
+          <div class="grid">
+            <div><label>Nombre real</label><input id="newName" placeholder="Nombre y apellidos"></div>
+            <div><label>Correo</label><input id="newEmail" type="email" placeholder="correo@gmail.com"></div>
+            <div><label>ID de Timo Club</label><input id="newTimo" placeholder="ID de perfil"></div>
+            <div><label>WhatsApp con prefijo</label><input id="newWhatsapp" placeholder="&#43;56..."></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button onclick="addStudent()">Crear acceso de alumna</button>
+          </div>
+          <div id="studentsList" style="margin-top:14px"></div>
+        </div>
+
+        <div class="card">
+          <h2>Crear módulo</h2>
+          <div class="grid">
+            <div><label>Número</label><input id="modNumber" type="number" value="1"></div>
+            <div><label>Título</label><input id="modTitle" placeholder="Nombre del módulo"></div>
+            <div><label>Nota mínima (%)</label><input id="modPass" type="number" value="80"></div>
+          </div>
+          <label>Descripción</label>
+          <textarea id="modDesc" rows="3"></textarea>
+          <label><input id="modPublished" type="checkbox" checked style="width:auto"> Publicar módulo</label>
+          <button onclick="addModule()">Guardar módulo</button>
+        </div>
+
+        <div class="card">
+          <h2>Crear evaluación</h2>
+          <label>Módulo</label>
+          <select id="questionModule"></select>
+          <label>Pregunta</label>
+          <textarea id="questionPrompt" rows="2"></textarea>
+          <label>Opciones (una por línea)</label>
+          <textarea id="questionOptions" rows="4" placeholder="Opción A&#10;Opción B&#10;Opción C"></textarea>
+          <label>Número de respuesta correcta (comienza en 1)</label>
+          <input id="questionCorrect" type="number" min="1" value="1">
+          <label>Explicación de la respuesta</label>
+          <textarea id="questionExplanation" rows="2"></textarea>
+          <button onclick="addQuestion()">Guardar pregunta</button>
+        </div>
+
+        <div class="card">
+          <h2>Crear lección</h2>
+          <label>Módulo</label>
+          <select id="lessonModule"></select>
+          <label>Título de la lección</label>
+          <input id="lessonTitle">
+          <label>Explicación</label>
+          <textarea id="lessonBody" rows="5"></textarea>
+          <label>Enlace de video (Drive/YouTube u otro alojamiento)</label>
+          <input id="lessonVideo" placeholder="https://...">
+          <label>Enlaces de descarga (uno por línea: nombre | URL)</label>
+          <textarea id="lessonLinks" rows="3"></textarea>
+          <label><input id="lessonPublished" type="checkbox" checked style="width:auto"> Publicar lección</label>
+          <button onclick="addLesson()">Guardar lección</button>
+        </div>
+      </section>
+
+      <section id="studentPanel">
+        <div class="card">
+          <h2>Tu ruta de aprendizaje</h2>
+          <p class="muted">Completa las lecciones y evaluaciones. Tus certificados quedarán guardados en tu expediente.</p>
+          <div id="modules" class="grid"></div>
+          <div id="quizArea" class="hidden" style="margin-top:18px"></div>
+        </div>
+        <div class="card" id="profileCard">
+          <h2>Mi perfil</h2>
+          <div class="grid">
+            <div><label>WhatsApp</label><input id="profileWhatsapp" placeholder="&#43;56..."></div>
+            <div><label>Enlace de foto de perfil (opcional)</label><input id="profilePhoto" placeholder="https://..."></div>
+          </div>
+          <button style="margin-top:12px" onclick="saveProfile()">Guardar perfil</button>
+        </div>
+        <div class="card">
+          <h2>Mis certificados</h2>
+          <div id="certificates" class="muted">Todavía no tienes certificados emitidos.</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>Hilfernova Agency · Líder Hilfer — Directora y Fundadora</footer>
+
+  <script>
+    let TOKEN='',ROLE='',DASH=null,PREVIEW=false;
+    function msg(t){document.getElementById('message').textContent=t||'';}
+    function call(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||e)))[name](...args));}
+    async function sendCode(){try{msg('Enviando código...');await call('sendLoginCode',document.getElementById('email').value);document.getElementById('codeArea').classList.remove('hidden');document.getElementById('verifyBtn').classList.remove('hidden');document.getElementById('sendBtn').textContent='Reenviar código';msg('Revisa tu correo. El código vence en 10 minutos.');}catch(e){msg(e.message);}}
+    async function verifyCode(){try{msg('Verificando...');const r=await call('verifyLoginCode',document.getElementById('email').value,document.getElementById('code').value);TOKEN=r.token;ROLE=r.profile.role;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');await loadDashboard();}catch(e){msg(e.message);}}
+    async function loadDashboard(){try{DASH=await call('getDashboard',TOKEN);PREVIEW=false;render();}catch(e){alert(e.message);logout();}}
+    function render(){document.getElementById('hello').textContent=ROLE==='admin'?'Panel de Líder Hilfer':'Hola, '+(DASH.profile?.fullName||'manager');document.getElementById('profileLine').textContent=ROLE==='admin'?'Administración de Academia Hilfernova':(DASH.profile?.email||'')+' · ID Timo: '+(DASH.profile?.timoId||'');document.getElementById('adminPanel').classList.toggle('hidden',ROLE!=='admin'||PREVIEW);document.getElementById('studentPreview').classList.toggle('hidden',ROLE!=='admin');document.getElementById('studentPanel').classList.toggle('hidden',ROLE==='admin'&&!PREVIEW);if(ROLE==='admin'&&!PREVIEW){const c=DASH.counts;document.getElementById('stats').innerHTML=[['Alumnas',c.students],['Activas',c.active],['Módulos publicados',c.modules],['Certificados',c.certificates]].map(x=>'<div class="module"><h2>'+x[1]+'</h2><span class="muted">'+x[0]+'</span></div>').join('');loadStudents();}renderModules();renderCertificates();fillModuleSelect();}
+    async function previewStudent(){PREVIEW=true;document.getElementById('hello').textContent='Vista de alumna (previsualización)';document.getElementById('profileLine').textContent='Esta vista no modifica progreso ni permite rendir evaluaciones.';document.getElementById('adminPanel').classList.add('hidden');document.getElementById('studentPanel').classList.remove('hidden');renderModules();renderCertificates();}
+    function renderModules(){const el=document.getElementById('modules');el.innerHTML=(DASH.modules||[]).map(m=>'<div class="module"><span class="pill">Módulo '+m.number+'</span><h3 style="margin-top:10px">'+esc(m.title)+'</h3><p>'+esc(m.description||'')+'</p><div class="row"><button class="secondary" onclick="openModule(\''+m.id+'\')">Ver clases</button>'+(ROLE==='student'&&!PREVIEW?'<button onclick="openQuiz(\''+m.id+'\')">Rendir evaluación</button>':'')+'</div></div>').join('')||'<p class="muted">Próximamente se publicarán las clases.</p>';}
+    async function openModule(id){try{const r=await call('getModuleContent',TOKEN,id);const w=window.open('','_blank');if(!w){alert('Permite ventanas emergentes para abrir la clase.');return;}w.document.write('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="font:16px Arial;padding:20px;background:#f7f0df;color:#241719"><h1 style="color:#5b071b">'+esc(r.module.title)+'</h1>'+r.lessons.map(l=>'<article style="background:white;padding:16px;margin:12px 0;border-radius:12px"><h2>'+esc(l.title)+'</h2><p style="white-space:pre-wrap">'+esc(l.body)+'</p>'+(l.videoUrl?'<p><a href="'+esc(l.videoUrl)+'" target="_blank">▶ Ver video</a></p>':'')+String(l.resourceLinks||'').split('\n').filter(Boolean).map(x=>{let p=x.split('|');return '<p><a href="'+esc(p[1]||p[0])+'" target="_blank" download>'+esc(p[0]||'Abrir / descargar recurso')+'</a></p>';}).join('')+'</article>').join('')+'</body>');if(ROLE==='student'&&!PREVIEW){r.lessons.forEach(l=>call('markLessonViewed',TOKEN,id,l.id).catch(()=>{}));}}catch(e){alert(e.message);}}
+    async function openQuiz(id){try{const qs=await call('getQuizQuestions',TOKEN,id);if(!qs.length){alert('Esta evaluación todavía no está configurada.');return;}const area=document.getElementById('quizArea');area.classList.remove('hidden');area.innerHTML='<h2>Evaluación del módulo</h2>'+qs.map((q,i)=>'<div class="module" style="margin:10px 0"><b>'+(i+1)+'. '+esc(q.prompt)+'</b>'+q.options.map((o,j)=>'<label style="font-weight:normal"><input type="radio" name="q_'+i+'" value="'+j+'" style="width:auto;margin-right:8px">'+esc(o)+'</label>').join('')+'</div>').join('')+'<button onclick="sendQuiz(\''+id+'\','+qs.length+')">Enviar evaluación</button><button class="secondary" style="margin-left:8px" onclick="document.getElementById(\'quizArea\').classList.add(\'hidden\')">Cerrar</button>';area.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){alert(e.message);}}
+    async function sendQuiz(id,total){try{const answers=[];for(let i=0;i<total;i++){const selected=document.querySelector('input[name="q_'+i+'"]:checked');if(!selected){alert('Responde todas las preguntas.');return;}answers.push(Number(selected.value));}const r=await call('submitQuiz',TOKEN,id,answers);alert('Tu resultado: '+r.score+'%. '+(r.passed?'¡Módulo aprobado!':'Aún no alcanzas la nota mínima de '+r.passPercent+'%. Puedes volver a intentarlo.'));document.getElementById('quizArea').classList.add('hidden');await loadDashboard();}catch(e){alert(e.message);}}
+    async function saveProfile(){try{await call('updateOwnProfile',TOKEN,{whatsapp:v('profileWhatsapp'),photoUrl:v('profilePhoto')});alert('Perfil actualizado.');}catch(e){alert(e.message);}}
+    async function addQuestion(){try{const opts=v('questionOptions').split('\n').map(x=>x.trim()).filter(Boolean),correct=Number(v('questionCorrect'))-1;await call('saveQuestion',TOKEN,{moduleId:v('questionModule'),prompt:v('questionPrompt'),options:opts,correctIndex:correct,explanation:v('questionExplanation')});['questionPrompt','questionOptions','questionExplanation'].forEach(id=>document.getElementById(id).value='');alert('Pregunta guardada.');}catch(e){alert(e.message);}}
+    function renderCertificates(){const c=DASH.certificates||[];document.getElementById('certificates').innerHTML=c.length?c.map(x=>'<div class="module"><b>'+esc(x.certificateType==='final'?'Certificado integral':'Certificado de módulo')+'</b><p>Código: '+esc(x.verificationCode)+'</p>'+(x.fileUrl?'<a href="'+esc(x.fileUrl)+'" target="_blank" rel="noopener">Abrir / descargar certificado PDF</a>':'')+'</div>').join(''):'Todavía no tienes certificados emitidos.';}
+    async function loadStudents(){try{const a=await call('adminListStudents',TOKEN);document.getElementById('studentsList').innerHTML=a.map(s=>'<div class="module" style="margin:8px 0"><b>'+esc(s.fullName)+'</b> · '+esc(s.email)+'<p>ID Timo: '+esc(s.timoId)+' · WhatsApp: '+esc(s.whatsapp)+' · Estado: '+esc(s.status)+'</p><div class="row"><select id="st_'+safeId(s.email)+'"><option>Activa</option><option>Inactiva</option><option>Bloqueada</option><option>Dada de baja</option></select><button class="secondary" onclick="statusStudent(\''+encodeURIComponent(s.email)+'\')">Actualizar estado</button></div></div>').join('')||'<p class="muted">Todavía no hay alumnas registradas.</p>';}catch(e){alert(e.message);}}
+    async function statusStudent(e){try{const email=decodeURIComponent(e),status=document.getElementById('st_'+safeId(email)).value;await call('setStudentStatus',TOKEN,email,status);await loadStudents();alert('Estado actualizado.');}catch(x){alert(x.message);}}
+    async function addStudent(){try{await call('registerStudent',TOKEN,{fullName:v('newName'),email:v('newEmail'),timoId:v('newTimo'),whatsapp:v('newWhatsapp')});['newName','newEmail','newTimo','newWhatsapp'].forEach(id=>document.getElementById(id).value='');await loadStudents();alert('Alumna creada. Ya puede solicitar su código de acceso.');}catch(e){alert(e.message);}}
+    async function addModule(){try{await call('saveModule',TOKEN,{number:v('modNumber'),title:v('modTitle'),description:v('modDesc'),passPercent:v('modPass'),published:document.getElementById('modPublished').checked});DASH=await call('getDashboard',TOKEN);render();alert('Módulo guardado.');}catch(e){alert(e.message);}}
+    function fillModuleSelect(){const opts=(DASH.modules||[]).map(m=>'<option value="'+m.id+'">'+esc(m.title)+'</option>').join('');document.getElementById('lessonModule').innerHTML=opts;const q=document.getElementById('questionModule');if(q)q.innerHTML=opts;const p=document.getElementById('profileCard');if(p&&ROLE==='student'&&DASH.profile){document.getElementById('profileWhatsapp').value=DASH.profile.whatsapp||'';document.getElementById('profilePhoto').value=DASH.profile.photoUrl||'';p.classList.remove('hidden');}else if(p)p.classList.add('hidden');}
+    async function addLesson(){try{await call('saveLesson',TOKEN,{moduleId:v('lessonModule'),title:v('lessonTitle'),body:v('lessonBody'),videoUrl:v('lessonVideo'),resourceLinks:v('lessonLinks'),published:document.getElementById('lessonPublished').checked});alert('Lección guardada.');}catch(e){alert(e.message);}}
+    function v(id){return document.getElementById(id).value;}
+    function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function safeId(s){return btoa(unescape(encodeURIComponent(s))).replace(/[^a-zA-Z0-9]/g,'');}
+    async function logout(){if(TOKEN)try{await call('logout',TOKEN);}catch(e){}TOKEN='';location.reload();}
+  </script>
+</body>
+</html>
