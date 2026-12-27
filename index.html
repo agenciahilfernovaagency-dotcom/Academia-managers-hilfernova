@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academia de Managers · Hilfernova Agency</title>
+  <meta name="description" content="Academia Manager de Hilfernova Agency para Timo Club. Aprende a liderar, crear contenido, promocionar, transmitir en vivo y formar equipos.">
+  <meta name="theme-color" content="#5b071b">
+  <meta property="og:title" content="Academia de Managers · Hilfernova Agency">
+  <meta property="og:description" content="Formación y liderazgo para managers de Timo Club. Accede a módulos, evaluaciones y certificados verificables.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">H</div>
+        <div>
+          <div class="brand">Hilfernova Agency</div>
+          <div class="sub">ACADEMIA MANAGER · FORMACIÓN Y LIDERAZGO</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill pill-timo">TIMO CLUB</span>
+        <a id="headerPortalLink" class="btn btn-header" href="https://script.google.com/macros/s/AKfycbzPu0qyh2l2yQQkD4D5z2VqXEqTi4xSU9S4eJGs65Ub5f0_5FIh-baIorUjPhXKGOI/exec" target="_blank" rel="noopener noreferrer">Ingresar</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Portal público / Inicio de sesión -->
+    <div id="portalView">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div>
+          <p class="eyebrow">Academia Manager · Timo Club</p>
+          <h1 id="heroTitle">Bienvenida a tu academia</h1>
+          <p class="lead">
+            Aprende a liderar, crear contenido, promocionar, transmitir en vivo y formar equipos con el acompañamiento y la estructura de Hilfernova Agency.
+          </p>
+          <div class="hero-actions">
+            <a id="heroPortalBtn" class="btn" href="https://script.google.com/macros/s/AKfycbzPu0qyh2l2yQQkD4D5z2VqXEqTi4xSU9S4eJGs65Ub5f0_5FIh-baIorUjPhXKGOI/exec" target="_blank" rel="noopener noreferrer">
+              Ingresar a la Academia
+            </a>
+            <a class="btn btn-secondary" href="#como-ingresar">Cómo ingresar</a>
+          </div>
+          <p class="hero-note">
+            El acceso está reservado para alumnas y managers cuya cuenta haya sido habilitada previamente por <strong>Líder Hilfer</strong>.
+          </p>
+        </div>
+
+        <!-- Tarjeta de acceso: muestra enlace directo en GitHub Pages o login nativo cuando API_URL / Apps Script están activos -->
+        <aside id="login" class="access-card" aria-labelledby="accessTitle">
+          <p class="eyebrow">Acceso verificado</p>
+          <h2 id="accessTitle">Portal de alumnas y administración</h2>
+
+          <!-- Modo portal estático (predeterminado en GitHub Pages) -->
+          <div id="portalModeBox">
+            <p style="margin: 10px 0 0; font-size: 14px;">
+              Inicia sesión con tu correo verificado y un código temporal de 6 dígitos enviado de forma segura desde el servidor de la academia.
+            </p>
+            <div class="access-meta">
+              <div class="access-meta-item">
+                <span class="access-meta-label">Autenticación</span>
+                <span class="access-meta-value">Código por correo (10 min)</span>
+              </div>
+              <div class="access-meta-item">
+                <span class="access-meta-label">Servidor</span>
+                <span class="access-meta-value">Google Apps Script</span>
+              </div>
+              <div class="access-meta-item">
+                <span class="access-meta-label">Certificación</span>
+                <span class="access-meta-value">PDF con código verificable</span>
+              </div>
+            </div>
+            <a id="cardPortalBtn" class="btn btn-gold btn-full" href="https://script.google.com/macros/s/AKfycbzPu0qyh2l2yQQkD4D5z2VqXEqTi4xSU9S4eJGs65Ub5f0_5FIh-baIorUjPhXKGOI/exec" target="_blank" rel="noopener noreferrer">
+              Abrir portal oficial
+            </a>
+            <p class="access-footnote">
+              ¿Eres Líder Hilfer? Usa el mismo botón; el panel de administración se habilita con tu correo autorizado.
+            </p>
+          </div>
+
+          <!-- Modo API / Apps Script (se activa automáticamente si API_URL está configurado o dentro de Apps Script) -->
+          <div id="liveAuthBox" class="hidden">
+            <p style="margin: 10px 0 0; font-size: 13.5px;">
+              Ingresa tu correo registrado para recibir tu código de acceso de 6 dígitos.
+            </p>
+            <label for="email">Correo electrónico</label>
+            <input id="email" type="email" autocomplete="email" placeholder="Tu correo verificado">
+            <div id="codeArea" class="hidden">
+              <label for="code">Código de acceso enviado a tu correo</label>
+              <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+            </div>
+            <div class="row" style="margin-top: 16px;">
+              <button id="sendBtn" type="button" class="btn btn-gold btn-full">Enviar código</button>
+              <button id="verifyBtn" type="button" class="btn btn-secondary btn-full hidden">Ingresar</button>
+            </div>
+            <div id="message" role="status" aria-live="polite"></div>
+            <p class="access-footnote">El acceso requiere que Líder Hilfer haya habilitado tu cuenta.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section" aria-labelledby="pilaresTitle">
+        <div class="section-header">
+          <p class="eyebrow">Plan formativo</p>
+          <h2 id="pilaresTitle">Cinco pilares para formar managers</h2>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar-item">
+            <div class="pillar-index">01</div>
+            <h3>Liderazgo</h3>
+            <p>Criterio, comunicación y acompañamiento para guiar a tu comunidad con constancia.</p>
+          </article>
+          <article class="pillar-item">
+            <div class="pillar-index">02</div>
+            <h3>Contenido</h3>
+            <p>Planificación y creación de piezas efectivas orientadas a crecimiento e identidad.</p>
+          </article>
+          <article class="pillar-item">
+            <div class="pillar-index">03</div>
+            <h3>Promoción</h3>
+            <p>Estrategias de alcance y convocatoria para impulsar tu perfil dentro de Timo Club.</p>
+          </article>
+          <article class="pillar-item">
+            <div class="pillar-index">04</div>
+            <h3>Transmisión en vivo</h3>
+            <p>Estructura, ritmo y presencia frente a cámara para sostener directos de alto impacto.</p>
+          </article>
+          <article class="pillar-item">
+            <div class="pillar-index">05</div>
+            <h3>Formación de equipos</h3>
+            <p>Reclutamiento, onboarding y seguimiento para consolidar un equipo sólido y activo.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="como-ingresar" class="section" aria-labelledby="stepsTitle">
+        <div class="section-header">
+          <p class="eyebrow">Acceso en 3 pasos</p>
+          <h2 id="stepsTitle">Cómo ingresar a tus clases</h2>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">1</span>
+            <h3>Habilitación de cuenta</h3>
+            <p>Líder Hilfer registra tu nombre, correo electrónico, ID de Timo Club y WhatsApp en la academia.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">2</span>
+            <h3>Código temporal</h3>
+            <p>Escribe tu correo verificado en el portal oficial y recibe un código de 6 dígitos válido por 10 minutos.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">3</span>
+            <h3>Clases y certificados</h3>
+            <p>Completa lecciones, rinde evaluaciones con nota mínima y descarga tus certificados PDF verificables.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="rolesTitle">
+        <div class="section-header">
+          <p class="eyebrow">Dentro de la plataforma</p>
+          <h2 id="rolesTitle">Herramientas para cada rol</h2>
+        </div>
+        <div class="roles-grid">
+          <article class="role-card">
+            <span class="pill pill-light">Alumnas y Managers</span>
+            <h3>Tu ruta de aprendizaje</h3>
+            <ul class="feature-list">
+              <li>Acceso a módulos publicados con lecciones, explicación y videos.</li>
+              <li>Enlaces de descarga para guías y recursos complementarios.</li>
+              <li>Evaluaciones por módulo con cálculo automático de aprobación.</li>
+              <li>Perfil editable con WhatsApp y foto de perfil.</li>
+              <li>Historial de certificados PDF con código único de verificación.</li>
+            </ul>
+          </article>
+          <article class="role-card">
+            <span class="pill pill-light">Dirección · Líder Hilfer</span>
+            <h3>Panel de administración</h3>
+            <ul class="feature-list">
+              <li>Resumen en tiempo real de alumnas, activas, módulos y certificados.</li>
+              <li>Alta de alumnas y control de estado (Activa, Inactiva, Bloqueada, Dada de baja).</li>
+              <li>Creación y publicación de módulos con nota mínima configurable.</li>
+              <li>Gestión de lecciones, videos, materiales descargables y preguntas.</li>
+              <li>Vista previa de alumna sin alterar el progreso real.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- Aplicación completa autenticada (se activa en Apps Script o con API_URL) -->
+    <section id="app" class="hidden" aria-label="Panel de la academia">
+      <div class="card app-header-card">
+        <div>
+          <h1 id="hello">Mi academia</h1>
+          <div class="muted" id="profileLine"></div>
+        </div>
+        <div class="row">
+          <button class="secondary hidden" id="studentPreview" type="button">Vista de alumna</button>
+          <button class="secondary" id="logoutBtn" type="button">Salir</button>
+        </div>
+      </div>
+
+      <section id="adminPanel" class="hidden">
+        <div class="grid" id="stats" style="margin-bottom: 18px;"></div>
+
+        <div class="card">
+          <h2>Administrar alumnas</h2>
+          <div class="grid">
+            <div>
+              <label for="newName">Nombre real</label>
+              <input id="newName" placeholder="Nombre y apellidos">
+            </div>
+            <div>
+              <label for="newEmail">Correo</label>
+              <input id="newEmail" type="email" placeholder="correo@gmail.com">
+            </div>
+            <div>
+              <label for="newTimo">ID de Timo Club</label>
+              <input id="newTimo" placeholder="ID de perfil">
+            </div>
+            <div>
+              <label for="newWhatsapp">WhatsApp con prefijo</label>
+              <input id="newWhatsapp" placeholder="+56...">
+            </div>
+          </div>
+          <div class="row" style="margin-top: 14px;">
+            <button id="addStudentBtn" type="button">Crear acceso de alumna</button>
+          </div>
+          <div id="studentsList" style="margin-top: 16px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Crear módulo</h2>
+          <div class="grid">
+            <div>
+              <label for="modNumber">Número</label>
+              <input id="modNumber" type="number" value="1">
+            </div>
+            <div>
+              <label for="modTitle">Título</label>
+              <input id="modTitle" placeholder="Nombre del módulo">
+            </div>
+            <div>
+              <label for="modPass">Nota mínima (%)</label>
+              <input id="modPass" type="number" value="80">
+            </div>
+          </div>
+          <label for="modDesc">Descripción</label>
+          <textarea id="modDesc" rows="3"></textarea>
+          <label class="row" style="margin: 12px 0;">
+            <input id="modPublished" type="checkbox" checked>
+            <span>Publicar módulo</span>
+          </label>
+          <button id="addModuleBtn" type="button">Guardar módulo</button>
+        </div>
+
+        <div class="card">
+          <h2>Crear lección</h2>
+          <label for="lessonModule">Módulo</label>
+          <select id="lessonModule"></select>
+          <label for="lessonTitle">Título de la lección</label>
+          <input id="lessonTitle">
+          <label for="lessonBody">Explicación</label>
+          <textarea id="lessonBody" rows="5"></textarea>
+          <label for="lessonVideo">Enlace de video (Drive/YouTube u otro alojamiento)</label>
+          <input id="lessonVideo" placeholder="https://...">
+          <label for="lessonLinks">Enlaces de descarga (uno por línea: nombre | URL)</label>
+          <textarea id="lessonLinks" rows="3"></textarea>
+          <label class="row" style="margin: 12px 0;">
+            <input id="lessonPublished" type="checkbox" checked>
+            <span>Publicar lección</span>
+          </label>
+          <button id="addLessonBtn" type="button">Guardar lección</button>
+        </div>
+
+        <div class="card">
+          <h2>Crear evaluación</h2>
+          <label for="questionModule">Módulo</label>
+          <select id="questionModule"></select>
+          <label for="questionPrompt">Pregunta</label>
+          <textarea id="questionPrompt" rows="2"></textarea>
+          <label for="questionOptions">Opciones (una por línea)</label>
+          <textarea id="questionOptions" rows="4" placeholder="Opción A&#10;Opción B&#10;Opción C"></textarea>
+          <label for="questionCorrect">Número de respuesta correcta (comienza en 1)</label>
+          <input id="questionCorrect" type="number" min="1" value="1">
+          <label for="questionExplanation">Explicación de la respuesta</label>
+          <textarea id="questionExplanation" rows="2"></textarea>
+          <div style="margin-top: 14px;">
+            <button id="addQuestionBtn" type="button">Guardar pregunta</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="studentPanel">
+        <div class="card">
+          <h2>Tu ruta de aprendizaje</h2>
+          <p class="muted">Completa las lecciones y evaluaciones. Tus certificados quedarán guardados en tu expediente.</p>
+          <div id="modules" class="grid" style="margin-top: 14px;"></div>
+          <div id="moduleViewer" class="hidden" style="margin-top: 20px;"></div>
+          <div id="quizArea" class="hidden" style="margin-top: 20px;"></div>
+        </div>
+
+        <div class="card" id="profileCard">
+          <h2>Mi perfil</h2>
+          <div class="grid">
+            <div>
+              <label for="profileWhatsapp">WhatsApp</label>
+              <input id="profileWhatsapp" placeholder="+56...">
+            </div>
+            <div>
+              <label for="profilePhoto">Enlace de foto de perfil (opcional)</label>
+              <input id="profilePhoto" placeholder="https://...">
+            </div>
+          </div>
+          <button id="saveProfileBtn" type="button" style="margin-top: 14px;">Guardar perfil</button>
+        </div>
+
+        <div class="card">
+          <h2>Mis certificados</h2>
+          <div id="certificates" class="muted">Todavía no tienes certificados emitidos.</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">Hilfernova Agency</div>
+    <div>Líder Hilfer — Directora y Fundadora · Academia Manager · Timo Club</div>
+    <div class="footer-links">
+      <a id="footerPortalLink" href="https://script.google.com/macros/s/AKfycbzPu0qyh2l2yQQkD4D5z2VqXEqTi4xSU9S4eJGs65Ub5f0_5FIh-baIorUjPhXKGOI/exec" target="_blank" rel="noopener noreferrer">Portal oficial</a>
+      <a href="#como-ingresar">Cómo ingresar</a>
+    </div>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
