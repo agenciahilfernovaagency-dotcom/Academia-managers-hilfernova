@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "apps-script/**"
+      - "apps-script/Code.gs"
       - ".github/workflows/deploy-apps-script.yml"
   workflow_dispatch:
 
