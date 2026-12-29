@@ -51,7 +51,7 @@ jobs:
           mkdir -p apps-script-live
           printf '{"scriptId":"%s","rootDir":"apps-script-live"}\n' "$CLASP_SCRIPT_ID" > .clasp.json
 
-      - name: Import existing backend before any push
+      - name: Import original backend before publishing
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -60,11 +60,11 @@ jobs:
             [ "$(basename "$file")" = "api-bridge.gs" ] || backend_sources+=("$file")
           done
           if [ "${#backend_sources[@]}" -eq 0 ]; then
-            echo "Importando el backend original de Google Apps Script antes de publicar."
+            echo "El repositorio solo contiene el puente opcional; primero se descarga el backend real de Apps Script."
             npx --yes @google/clasp pull
             remote_sources=(apps-script-live/*.gs)
             if [ "${#remote_sources[@]}" -eq 0 ]; then
-              echo "::error::No se encontró el backend original en Google Apps Script. Se cancela para no reemplazarlo con archivos incompletos."
+              echo "::error::Google Apps Script no devolvió archivos .gs. Se cancela para proteger el proyecto y no publicar un backend vacío."
               exit 1
             fi
             cp apps-script-live/*.gs apps-script/
@@ -73,7 +73,7 @@ jobs:
             git add apps-script/*.gs
             git commit -m "Import original Google Apps Script backend" || true
           else
-            echo "Backend original encontrado en el repositorio."
+            echo "Backend real encontrado en GitHub; se conserva."
           fi
 
       - name: Push complete source to Google Apps Script
