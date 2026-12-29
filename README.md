@@ -25,3 +25,19 @@ Portal web y frontend de la **Academia Manager de Hilfernova Agency** (Timo Club
 ## Despliegue automático
 
 Cada `push` a `main` ejecuta `.github/workflows/pages.yml` y actualiza automáticamente el sitio en GitHub Pages. También puede lanzarse manualmente desde la pestaña **Actions**.
+
+## Publicación automática en Google Apps Script
+
+Se agregó `.github/workflows/deploy-apps-script.yml`. Cuando cambien los archivos de `apps-script/` en `main`, GitHub Actions podrá subir el código y actualizar la implementación web existente con `clasp`.
+
+**Protección importante:** el workflow se detiene si falta `apps-script/Code.gs`. El repositorio todavía no contiene el backend principal completo; no se debe ejecutar un push incompleto sobre el proyecto real.
+
+Antes de activar la publicación, configura estos secretos en **Settings → Secrets and variables → Actions → New repository secret**:
+
+- `CLASP_SCRIPT_ID`: ID del proyecto Apps Script (no es la URL /exec).
+- `CLASPRC_JSON`: contenido completo del archivo de autenticación `~/.clasprc.json` generado mediante `clasp login`. Nunca lo publiques en archivos del repositorio ni lo compartas en el chat.
+- `CLASP_DEPLOYMENT_ID`: ID de la implementación web existente que se debe actualizar para conservar su URL.
+
+También debe incorporarse el backend completo de la Academia como `apps-script/Code.gs`. El archivo `apps-script/api-bridge.gs` es solo un puente opcional y no reemplaza ese backend.
+
+Una vez estén presentes el backend y los tres secretos, usa **Actions → Deploy Google Apps Script → Run workflow** para la primera publicación. Los cambios posteriores dentro de `apps-script/` se publicarán automáticamente.
