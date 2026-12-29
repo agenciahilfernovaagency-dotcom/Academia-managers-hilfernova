@@ -30,9 +30,10 @@ jobs:
         run: |
           set -euo pipefail
           test -f apps-script/appsscript.json || { echo "::error::Falta apps-script/appsscript.json"; exit 1; }
-          test -n "$CLASP_SCRIPT_ID" || { echo "::error::Configura el secreto CLASP_SCRIPT_ID."; exit 1; }
-          test -n "$CLASPRC_JSON" || { echo "::error::Configura CLASPRC_JSON con la autenticación de clasp."; exit 1; }
-          test -n "$CLASP_DEPLOYMENT_ID" || { echo "::error::Configura CLASP_DEPLOYMENT_ID para conservar la URL actual de la Academia."; exit 1; }
+          test -n "$CLASP_SCRIPT_ID" || { echo "::error::Configura CLASP_SCRIPT_ID."; exit 1; }
+          test -n "$CLASPRC_JSON" || { echo "::error::Configura CLASPRC_JSON con el JSON completo de autenticación de clasp."; exit 1; }
+          test -n "$CLASP_DEPLOYMENT_ID" || { echo "::error::Configura CLASP_DEPLOYMENT_ID con el ID de implementación existente."; exit 1; }
+          printf '%s' "$CLASPRC_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);if(!j.tokens)throw Error("falta tokens");if(!j.tokens.default)throw Error("falta tokens.default");if(!j.tokens.default.refresh_token)throw Error("falta refresh_token");}catch(e){console.error("CLASPRC_JSON no es un archivo .clasprc.json válido de clasp: "+e.message);process.exit(1)}})'
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -50,35 +51,42 @@ jobs:
           mkdir -p apps-script-live
           printf '{"scriptId":"%s","rootDir":"apps-script-live"}\n' "$CLASP_SCRIPT_ID" > .clasp.json
 
-      - name: Import existing backend once if it is not in GitHub yet
+      - name: Import existing backend before any push
         run: |
           set -euo pipefail
           shopt -s nullglob
-          existing_sources=(apps-script/*.gs)
-          if [ "${#existing_sources[@]}" -eq 0 ]; then
-            echo "No hay archivos .gs en GitHub; descargando el backend actual de Google Apps Script."
+          backend_sources=()
+          for file in apps-script/*.gs; do
+            [ "$(basename "$file")" = "api-bridge.gs" ] || backend_sources+=("$file")
+          done
+          if [ "${#backend_sources[@]}" -eq 0 ]; then
+            echo "Importando el backend original de Google Apps Script antes de publicar."
             npx --yes @google/clasp pull
             remote_sources=(apps-script-live/*.gs)
             if [ "${#remote_sources[@]}" -eq 0 ]; then
-              echo "::error::No se encontraron archivos .gs en el proyecto de Google Apps Script."
+              echo "::error::No se encontró el backend original en Google Apps Script. Se cancela para no reemplazarlo con archivos incompletos."
               exit 1
             fi
             cp apps-script-live/*.gs apps-script/
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add apps-script/*.gs
-            git commit -m "Import existing Google Apps Script backend" || echo "Backend ya sincronizado."
+            git commit -m "Import original Google Apps Script backend" || true
           else
-            echo "El backend ya existe en el repositorio; se conservará la versión de GitHub."
+            echo "Backend original encontrado en el repositorio."
           fi
 
-      - name: Push source to Google Apps Script
+      - name: Push complete source to Google Apps Script
+        env:
+          CLASP_SCRIPT_ID: ${{ secrets.CLASP_SCRIPT_ID }}
         run: |
-          printf '{"scriptId":"%s","rootDir":"apps-script"}\n' "${{ secrets.CLASP_SCRIPT_ID }}" > .clasp.json
+          set -euo pipefail
+          printf '{"scriptId":"%s","rootDir":"apps-script"}\n' "$CLASP_SCRIPT_ID" > .clasp.json
           npx --yes @google/clasp push --force
 
       - name: Update existing web app deployment
         env:
           CLASP_DEPLOYMENT_ID: ${{ secrets.CLASP_DEPLOYMENT_ID }}
         run: |
+          set -euo pipefail
           npx --yes @google/clasp deploy -i "$CLASP_DEPLOYMENT_ID" -d "GitHub Actions ${GITHUB_SHA}"
