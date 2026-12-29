@@ -5,12 +5,12 @@ on:
     branches:
       - main
     paths:
-      - "apps-script/Code.gs"
+      - "apps-script/**"
       - ".github/workflows/deploy-apps-script.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: google-apps-script-deploy
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate Apps Script source and secrets
+      - name: Validate configuration and secrets
         env:
           CLASP_SCRIPT_ID: ${{ secrets.CLASP_SCRIPT_ID }}
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
@@ -31,10 +31,9 @@ jobs:
         run: |
           set -euo pipefail
           test -f apps-script/appsscript.json || { echo "::error::Falta apps-script/appsscript.json"; exit 1; }
-          test -f apps-script/Code.gs || { echo "::error::Falta apps-script/Code.gs. No se publica para evitar reemplazar el backend de la Academia por archivos incompletos."; exit 1; }
           test -n "$CLASP_SCRIPT_ID" || { echo "::error::Configura el secreto CLASP_SCRIPT_ID."; exit 1; }
-          test -n "$CLASPRC_JSON" || { echo "::error::Configura el secreto CLASPRC_JSON con la autenticación de clasp."; exit 1; }
-          test -n "$CLASP_DEPLOYMENT_ID" || { echo "::error::Configura el secreto CLASP_DEPLOYMENT_ID para actualizar la implementación existente y conservar su URL."; exit 1; }
+          test -n "$CLASPRC_JSON" || { echo "::error::Configura CLASPRC_JSON con la autenticación de clasp."; exit 1; }
+          test -n "$CLASP_DEPLOYMENT_ID" || { echo "::error::Configura CLASP_DEPLOYMENT_ID para conservar la URL actual de la Academia."; exit 1; }
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -49,10 +48,34 @@ jobs:
           set -euo pipefail
           printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
           chmod 600 "$HOME/.clasprc.json"
-          printf '{"scriptId":"%s","rootDir":"apps-script"}\n' "$CLASP_SCRIPT_ID" > .clasp.json
+          mkdir -p apps-script-live
+          printf '{"scriptId":"%s","rootDir":"apps-script-live"}\n' "$CLASP_SCRIPT_ID" > .clasp.json
+
+      - name: Import existing backend once if it is not in GitHub yet
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          existing_sources=(apps-script/*.gs)
+          if [ "${#existing_sources[@]}" -eq 0 ]; then
+            echo "No hay archivos .gs en GitHub; descargando el backend actual de Google Apps Script."
+            npx --yes @google/clasp pull
+            remote_sources=(apps-script-live/*.gs)
+            if [ "${#remote_sources[@]}" -eq 0 ]; then
+              echo "::error::No se encontraron archivos .gs en el proyecto de Google Apps Script."
+              exit 1
+            fi
+            cp apps-script-live/*.gs apps-script/
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apps-script/*.gs
+            git commit -m "Import existing Google Apps Script backend" || echo "Backend ya sincronizado."
+          else
+            echo "El backend ya existe en el repositorio; se conservará la versión de GitHub."
+          fi
 
       - name: Push source to Google Apps Script
         run: |
+          printf '{"scriptId":"%s","rootDir":"apps-script"}\n' "${{ secrets.CLASP_SCRIPT_ID }}" > .clasp.json
           npx --yes @google/clasp push --force
 
       - name: Update existing web app deployment
