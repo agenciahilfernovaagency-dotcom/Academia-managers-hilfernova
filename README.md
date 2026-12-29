@@ -28,9 +28,9 @@ Cada `push` a `main` ejecuta `.github/workflows/pages.yml` y actualiza automáti
 
 ## Publicación automática en Google Apps Script
 
-Se agregó `.github/workflows/deploy-apps-script.yml`. Cuando cambien los archivos de `apps-script/` en `main`, GitHub Actions podrá subir el código y actualizar la implementación web existente con `clasp`.
+Se agregó `.github/workflows/deploy-apps-script.yml`. Cuando cambien los archivos de `apps-script/` en `main`, GitHub Actions podrá sincronizar el proyecto y actualizar la implementación web existente con `clasp`.
 
-**Protección importante:** el workflow se detiene si falta `apps-script/Code.gs`. El repositorio todavía no contiene el backend principal completo; no se debe ejecutar un push incompleto sobre el proyecto real.
+En la primera ejecución, si todavía no hay archivos `.gs` en el repositorio, el workflow descarga el backend que ya existe en el proyecto de Google Apps Script, lo incorpora a `apps-script/` y lo guarda en GitHub. Así no es necesario reconstruir ni copiar manualmente las 12 páginas de `Codigo1.gs`. En las ejecuciones siguientes, la versión guardada en GitHub será la fuente de publicación.
 
 Antes de activar la publicación, configura estos secretos en **Settings → Secrets and variables → Actions → New repository secret**:
 
@@ -38,6 +38,4 @@ Antes de activar la publicación, configura estos secretos en **Settings → Sec
 - `CLASPRC_JSON`: contenido completo del archivo de autenticación `~/.clasprc.json` generado mediante `clasp login`. Nunca lo publiques en archivos del repositorio ni lo compartas en el chat.
 - `CLASP_DEPLOYMENT_ID`: ID de la implementación web existente que se debe actualizar para conservar su URL.
 
-También debe incorporarse el backend completo de la Academia como `apps-script/Code.gs`. El archivo `apps-script/api-bridge.gs` es solo un puente opcional y no reemplaza ese backend.
-
-Una vez estén presentes el backend y los tres secretos, usa **Actions → Deploy Google Apps Script → Run workflow** para la primera publicación. Los cambios posteriores dentro de `apps-script/` se publicarán automáticamente.
+Una vez configurados los tres secretos, abre **Actions → Deploy Google Apps Script → Run workflow** para la primera sincronización y publicación. Los cambios posteriores dentro de `apps-script/` se publicarán automáticamente.
