@@ -1,0 +1,62 @@
+name: Deploy Google Apps Script
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps-script/**"
+      - ".github/workflows/deploy-apps-script.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-apps-script-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Apps Script source and secrets
+        env:
+          CLASP_SCRIPT_ID: ${{ secrets.CLASP_SCRIPT_ID }}
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          CLASP_DEPLOYMENT_ID: ${{ secrets.CLASP_DEPLOYMENT_ID }}
+        run: |
+          set -euo pipefail
+          test -f apps-script/appsscript.json || { echo "::error::Falta apps-script/appsscript.json"; exit 1; }
+          test -f apps-script/Code.gs || { echo "::error::Falta apps-script/Code.gs. No se publica para evitar reemplazar el backend de la Academia por archivos incompletos."; exit 1; }
+          test -n "$CLASP_SCRIPT_ID" || { echo "::error::Configura el secreto CLASP_SCRIPT_ID."; exit 1; }
+          test -n "$CLASPRC_JSON" || { echo "::error::Configura el secreto CLASPRC_JSON con la autenticación de clasp."; exit 1; }
+          test -n "$CLASP_DEPLOYMENT_ID" || { echo "::error::Configura el secreto CLASP_DEPLOYMENT_ID para actualizar la implementación existente y conservar su URL."; exit 1; }
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configure clasp credentials
+        env:
+          CLASP_SCRIPT_ID: ${{ secrets.CLASP_SCRIPT_ID }}
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          printf '{"scriptId":"%s","rootDir":"apps-script"}\n' "$CLASP_SCRIPT_ID" > .clasp.json
+
+      - name: Push source to Google Apps Script
+        run: |
+          npx --yes @google/clasp push --force
+
+      - name: Update existing web app deployment
+        env:
+          CLASP_DEPLOYMENT_ID: ${{ secrets.CLASP_DEPLOYMENT_ID }}
+        run: |
+          npx --yes @google/clasp deploy -i "$CLASP_DEPLOYMENT_ID" -d "GitHub Actions ${GITHUB_SHA}"
